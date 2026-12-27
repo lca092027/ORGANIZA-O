@@ -30,7 +30,7 @@ export function loadConfig(env = process.env) {
     nodeEnv,
     port: Number(env.PORT || 3000),
     databaseUrl: env.DATABASE_URL,
-    pgSslMode: env.PGSSLMODE || "disable",
+    pgSslMode: env.PGSSLMODE || (nodeEnv === "production" ? "require" : "disable"),
     cookieName: env.COOKIE_NAME || "mo_session",
     cookieSecure,
     cookieSameSite,
