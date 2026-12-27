@@ -9,10 +9,49 @@
 :root{--navy:#142c40;--blue:#246b8f;--bg:#f3f6f9;--card:#fff;--ink:#172b3a;--muted:#687987;--line:#e3eaf0;--green:#16845b;--red:#c34e52;--gold:#b57b19}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:linear-gradient(130deg,#142c40,#245879);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}.toprow{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.2px}.sub{color:#c5d6e1;font-size:13px;margin-top:4px}.wrap{max-width:850px;margin:auto;padding:0 14px 90px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-14px}.tile{background:#fff;border-radius:15px;padding:14px;box-shadow:0 5px 18px #102a4010}.tile small{color:var(--muted)}.tile strong{display:block;font-size:21px;margin-top:6px}.tile .pos{color:var(--green)}.tile .neg{color:var(--red)}.tabs{display:flex;gap:7px;overflow:auto;padding:18px 0 12px;scrollbar-width:none}.tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 13px;border-radius:99px;white-space:nowrap}.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}.panel{display:none}.panel.active{display:block}.head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px}.head h2{font-size:19px;margin:0}.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 13px;font-weight:650}.btn.secondary{background:#e8f0f5;color:var(--navy)}.btn.danger{background:#fae9e9;color:#a3363b}.list{display:grid;gap:9px}.item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;gap:12px;align-items:center;justify-content:space-between}.item strong{display:block}.meta{font-size:12px;color:var(--muted);margin-top:3px}.amount{font-weight:750;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--red)}.empty{background:#fff;border:1px dashed #cbd7df;border-radius:13px;padding:22px;text-align:center;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid #d8e1e8;border-radius:9px;padding:11px;background:#fff;color:var(--ink);min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.modal{position:fixed;inset:0;background:#0c1c2bb8;display:none;align-items:end;justify-content:center;padding:12px;z-index:10}.modal.show{display:flex}.dialog{background:#fff;border-radius:18px 18px 14px 14px;padding:18px;width:min(100%,560px);max-height:90vh;overflow:auto}.dialog h3{margin:0 0 14px}.close{float:right;border:0;background:#eef2f5;border-radius:50%;width:32px;height:32px}.bar{height:9px;background:#e9eef2;border-radius:99px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--green)}.muted{color:var(--muted)}.small{font-size:12px}.reportgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reportbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px}.reportbox b{font-size:18px;display:block;margin-top:5px}.foot{color:#84929d;text-align:center;font-size:11px;margin:24px 0}.monthrow{display:flex;gap:8px;align-items:center}.monthrow input{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
 @media(min-width:650px){.modal{align-items:center}.summary{grid-template-columns:repeat(4,1fr)}.top{padding:26px calc((100% - 820px)/2 + 18px)}}
+
+#appShell[hidden],#loginGate[hidden],#adminTab[hidden]{display:none!important}
+.auth-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#142c40,#245879)}
+.auth-card{width:min(100%,420px);background:#fff;border-radius:20px;padding:26px;box-shadow:0 18px 60px #07182744}
+.auth-card h1{margin:0 0 6px;color:var(--navy);font-size:24px}
+.auth-card p{color:var(--muted);margin:0 0 20px}
+.auth-card .field{margin:12px 0}
+.auth-card .field input{padding:13px}
+.auth-error{color:#a3363b;background:#fae9e9;border-radius:9px;padding:10px;margin:12px 0;font-size:13px;display:none}
+.top-actions{display:flex;align-items:center;gap:10px}
+#sessionUser{font-size:12px;color:#d8e6ee}
+#syncStatus{font-size:12px;color:#d8e6ee;text-align:right;margin-top:4px}
+.admin-form{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:12px}
+.admin-users{display:grid;gap:8px}
+@media(max-width:480px){.auth-card{padding:21px}.top-actions{align-items:flex-end;flex-direction:column;gap:4px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="toprow"><div><div class="brand">◈ MINHA ORGANIZAÇÃO</div><div class="sub">Sua agenda e suas finanças em um só lugar</div></div><div style="font-size:25px">☷</div></div><h1 style="font-size:24px;margin:22px 0 3px">Olá! Vamos organizar?</h1><div class="sub" id="today"></div></header>
+<section id="loginGate" class="auth-page">
+  <div class="auth-card">
+    <div style="font-size:28px;margin-bottom:12px;color:#246b8f">◈</div>
+    <h1>Minha Organização</h1>
+    <p>Entre com seu CPF e senha para acessar seus dados.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginCpf">CPF</label>
+        <input id="loginCpf" name="cpf" type="text" inputmode="numeric" autocomplete="username" maxlength="14" placeholder="000.000.000-00" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div id="loginError" class="auth-error" role="alert"></div>
+      <button class="btn" style="width:100%;padding:13px;margin-top:8px" type="submit">Entrar</button>
+    </form>
+    <div class="small muted" style="margin-top:16px">Acesso restrito a usuários cadastrados pelo administrador.</div>
+  </div>
+</section>
+<div id="appShell" hidden>
+<header class="top"><div class="toprow"><div><div class="brand">◈ MINHA ORGANIZAÇÃO</div><div class="sub">Sua agenda e suas finanças em um só lugar</div></div><div class="top-actions">
+    <div><div id="sessionUser"></div><div id="syncStatus">Conectado</div></div>
+    <button class="btn secondary" id="logoutBtn" type="button">Sair</button>
+  </div></div><h1 style="font-size:24px;margin:22px 0 3px">Olá! Vamos organizar?</h1><div class="sub" id="today"></div></header>
 <main class="wrap">
 <section class="summary">
 <div class="tile"><small>Saldo do mês</small><strong id="sumBalance">R$ 0,00</strong></div>
@@ -21,7 +60,7 @@
 <div class="tile"><small>Compromissos</small><strong id="sumEvents">0</strong></div>
 </section>
 <nav class="tabs" aria-label="Seções">
-<button class="active" data-tab="inicio">Visão geral</button><button data-tab="agenda">Agenda</button><button data-tab="movimentos">Finanças</button><button data-tab="cartoes">Cartões</button><button data-tab="contas">Contas</button><button data-tab="metas">Metas</button><button data-tab="relatorios">Relatórios</button><button data-tab="backup">Backup</button>
+<button class="active" data-tab="inicio">Visão geral</button><button data-tab="agenda">Agenda</button><button data-tab="movimentos">Finanças</button><button data-tab="cartoes">Cartões</button><button data-tab="contas">Contas</button><button data-tab="metas">Metas</button><button data-tab="relatorios">Relatórios</button><button data-tab="backup">Backup</button><button data-tab="admin" id="adminTab" hidden>Administração</button>
 </nav>
 <section id="inicio" class="panel active">
 <div class="head"><h2>Próximos compromissos</h2><button class="btn" onclick="openForm('event')">＋ Agenda</button></div><div id="homeEvents" class="list"></div>
@@ -35,14 +74,55 @@
 <section id="metas" class="panel"><div class="head"><h2>Metas de economia</h2><button class="btn" onclick="openForm('goal')">＋ Meta</button></div><div id="goals" class="list"></div></section>
 <section id="relatorios" class="panel"><div class="head"><h2>Relatório mensal</h2></div><div class="monthrow"><label class="small muted">Mês:</label><input type="month" id="reportMonth"></div><div id="report" style="margin-top:12px"></div></section>
 <section id="backup" class="panel"><div class="head"><h2>Seus dados e segurança</h2></div><div class="item"><div><strong>Exportar backup</strong><div class="meta">Baixe uma cópia dos seus registros em arquivo JSON.</div></div><button class="btn" onclick="exportData()">Exportar</button></div><div class="item" style="margin-top:9px"><div><strong>Restaurar backup</strong><div class="meta">Importe um arquivo exportado anteriormente.</div></div><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importar</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div><div class="item" style="margin-top:9px"><div><strong>Apagar todos os dados</strong><div class="meta">Esta ação não pode ser desfeita. Exporte um backup antes.</div></div><button class="btn danger" onclick="clearData()">Apagar</button></div><p class="small muted">Os registros ficam neste navegador e neste aparelho. Limpar os dados do navegador, desinstalá-lo ou trocar de aparelho pode apagar suas informações. Faça backups regularmente. Não armazene senhas, dados bancários ou números completos de cartão.</p></section>
-<div class="foot">Minha Organização • versão inicial • dados armazenados localmente</div>
+<section id="admin" class="panel">
+    <div class="head"><h2>Administração de usuários</h2></div>
+    <form id="createUserForm" class="admin-form">
+      <strong>Novo usuário</strong>
+      <div class="formgrid" style="margin-top:10px">
+        <div class="field"><label for="newUserName">Nome</label><input id="newUserName" name="name" maxlength="120" required></div>
+        <div class="field"><label for="newUserCpf">CPF</label><input id="newUserCpf" name="cpf" inputmode="numeric" maxlength="14" required></div>
+        <div class="field full"><label for="newUserPassword">Senha inicial (mínimo 12 caracteres)</label><input id="newUserPassword" name="temporaryPassword" type="password" minlength="12" maxlength="128" required></div>
+      </div>
+      <div class="actions"><button type="submit" class="btn">Cadastrar usuário</button></div>
+      <div id="adminMessage" class="small muted" style="margin-top:8px"></div>
+    </form>
+    <div class="head"><h2>Usuários cadastrados</h2><button class="btn secondary" type="button" id="refreshUsersBtn">Atualizar</button></div>
+    <div id="adminUsers" class="admin-users"></div>
+  </section>
+  <div class="foot">Minha Organização • acesso protegido</div>
 </main>
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">✕</button><h3 id="modalTitle">Novo registro</h3><form id="recordForm"><div id="formFields" class="formgrid"></div><div class="actions"><button class="btn" type="submit">Salvar registro</button><button class="btn secondary" type="button" onclick="closeModal()">Cancelar</button></div></form></div></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">✕</button><h3 id="modalTitle">Novo registro</h3><form id="recordForm"><div id="formFields" class="formgrid"></div><div class="actions"><button class="btn" type="submit">Salvar registro</button><button class="btn secondary" type="button" onclick="closeModal()">Cancelar</button></div></form></div></div></div>
 <script>
 const KEY='minhaOrganizacao_v1';
-let db=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{events:[],transactions:[],cards:[],bills:[],goals:[]}}catch(e){return {events:[],transactions:[],cards:[],bills:[],goals:[]}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const emptyDb=()=>({events:[],transactions:[],cards:[],bills:[],goals:[]});
+let db=emptyDb();
+const authState={authenticated:false,user:null,csrfToken:null,revision:0,saveQueue:Promise.resolve()};
+function loadLegacy(){try{return JSON.parse(localStorage.getItem(KEY))||emptyDb()}catch(e){return emptyDb()}}
+function hasData(data){return Object.values(data).some(v=>Array.isArray(v)&&v.length>0)}
+function setSyncStatus(message){const node=$('syncStatus');if(node)node.textContent=message}
+async function syncPayload(payload){
+  if(!authState.authenticated)return false;
+  setSyncStatus('Salvando…');
+  const response=await fetch('/api/data',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},body:JSON.stringify({payload,revision:authState.revision})});
+  if(response.status===401){authState.authenticated=false;$('appShell').hidden=true;$('loginGate').hidden=false;throw new Error('Sua sessão expirou. Entre novamente.')}
+  const body=await response.json().catch(()=>({}));
+  if(response.status===409)throw new Error('Os dados mudaram em outra sessão. Atualize a página para evitar sobrescrever alterações.');
+  if(!response.ok)throw new Error(body.error||'Não foi possível sincronizar os dados.');
+  authState.revision=Number(body.revision);
+  setSyncStatus('Sincronizado');
+  return true;
+}
+function save(){
+  if(!authState.authenticated)return;
+  render();
+  const snapshot=JSON.parse(JSON.stringify(db));
+  authState.saveQueue=authState.saveQueue.then(()=>syncPayload(snapshot)).catch(error=>{
+    setSyncStatus('Falha na sincronização');
+    console.error(error);
+    alert(error.message);
+  });
+}
+
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dateFmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
@@ -76,6 +156,157 @@ function render(){
  let cats={};rtx.filter(t=>t.type==='Despesa').forEach(t=>cats[t.category]=(cats[t.category]||0)+ +t.amount);
  $('report').innerHTML=`<div class="reportgrid"><div class="reportbox"><span class="muted small">Receitas</span><b class="income">${money(ri)}</b></div><div class="reportbox"><span class="muted small">Despesas</span><b class="expense">${money(re)}</b></div><div class="reportbox"><span class="muted small">Resultado</span><b>${money(ri-re)}</b></div><div class="reportbox"><span class="muted small">Lançamentos</span><b>${rtx.length}</b></div></div><h3 style="font-size:16px;margin:18px 0 9px">Despesas por categoria</h3>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item" style="margin-bottom:7px"><strong>${esc(k)}</strong><b>${money(v)}</b></div>`).join('')||'<div class="empty">Sem despesas registradas neste mês.</div>'}`;
 }
+
+async function enterApplication(user, csrfToken) {
+  authState.user=user;
+  authState.csrfToken=csrfToken;
+  authState.authenticated=true;
+  const response=await fetch('/api/data',{credentials:'same-origin'});
+  if(!response.ok)throw new Error('Não foi possível carregar seus dados.');
+  const remote=await response.json();
+  db=remote.payload||emptyDb();
+  authState.revision=Number(remote.revision||0);
+
+  if(user.role==='admin' && authState.revision===0) {
+    const marker=KEY+'_migration_decided_'+user.id;
+    const legacy=loadLegacy();
+    if(!localStorage.getItem(marker) && hasData(legacy)) {
+      const migrate=confirm('Encontramos registros antigos salvos neste navegador. Deseja transferi-los para sua conta de administrador? Os demais usuários não terão acesso a esses dados.');
+      localStorage.setItem(marker,'1');
+      if(migrate) {
+        db=legacy;
+        await syncPayload(JSON.parse(JSON.stringify(db)));
+        localStorage.removeItem(KEY);
+      }
+    }
+  }
+
+  $('loginGate').hidden=true;
+  $('appShell').hidden=false;
+  $('sessionUser').textContent=user.name+(user.role==='admin'?' • Administrador':'');
+  $('adminTab').hidden=user.role!=='admin';
+  render();
+  if(user.role==='admin')await renderAdminUsers();
+}
+
+$('loginForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const errorNode=$('loginError');
+  errorNode.style.display='none';
+  const button=event.submitter;
+  button.disabled=true;
+  button.textContent='Entrando…';
+  try {
+    const form=new FormData(event.currentTarget);
+    const response=await fetch('/api/auth/login',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({cpf:form.get('cpf'),password:form.get('password')})
+    });
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'CPF ou senha inválidos.');
+    await enterApplication(body.user,body.csrfToken);
+  } catch(error) {
+    errorNode.textContent=error.message||'Não foi possível entrar. Verifique sua conexão.';
+    errorNode.style.display='block';
+  } finally {
+    button.disabled=false;
+    button.textContent='Entrar';
+  }
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+  try {
+    await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'X-CSRF-Token':authState.csrfToken}});
+  } finally {
+    authState.authenticated=false;authState.user=null;authState.csrfToken=null;db=emptyDb();
+    $('appShell').hidden=true;$('loginGate').hidden=false;
+    $('loginPassword').value='';
+    $('loginError').style.display='none';
+  }
+});
+
+async function renderAdminUsers(){
+  const target=$('adminUsers');
+  target.innerHTML='<div class="empty">Carregando usuários…</div>';
+  try {
+    const response=await fetch('/api/admin/users',{credentials:'same-origin'});
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'Falha ao consultar usuários.');
+    target.innerHTML='';
+    if(!body.users?.length){target.innerHTML='<div class="empty">Nenhum usuário cadastrado.</div>';return}
+    body.users.forEach(user=>{
+      const item=document.createElement('div');
+      item.className='item';
+      const info=document.createElement('div');
+      const name=document.createElement('strong');
+      name.textContent=user.name;
+      const meta=document.createElement('div');
+      meta.className='meta';
+      meta.textContent=user.cpf+' • '+(user.role==='admin'?'Administrador':(user.status==='active'?'Ativo':'Bloqueado'));
+      info.append(name,meta);item.append(info);
+      if(user.role==='user'){
+        const button=document.createElement('button');
+        button.className='btn '+(user.status==='active'?'danger':'secondary');
+        button.type='button';
+        button.textContent=user.status==='active'?'Bloquear':'Liberar';
+        button.addEventListener('click',()=>changeUserStatus(user.id,user.status==='active'?'blocked':'active'));
+        item.append(button);
+      }
+      target.append(item);
+    });
+  } catch(error) {
+    target.innerHTML='';
+    const message=document.createElement('div');message.className='empty';message.textContent=error.message;target.append(message);
+  }
+}
+
+async function changeUserStatus(id,status){
+  const response=await fetch('/api/admin/users/'+encodeURIComponent(id)+'/status',{
+    method:'PATCH',credentials:'same-origin',
+    headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},
+    body:JSON.stringify({status})
+  });
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok){alert(body.error||'Não foi possível atualizar o usuário.');return}
+  await renderAdminUsers();
+}
+
+$('createUserForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=new FormData(event.currentTarget);
+  const message=$('adminMessage');
+  message.textContent='Cadastrando…';
+  try{
+    const response=await fetch('/api/admin/users',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},
+      body:JSON.stringify({name:form.get('name'),cpf:form.get('cpf'),temporaryPassword:form.get('temporaryPassword')})
+    });
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'Não foi possível cadastrar.');
+    event.currentTarget.reset();
+    message.textContent='Usuário cadastrado. Compartilhe a senha inicial com segurança e peça que ele a altere após entrar.';
+    await renderAdminUsers();
+  }catch(error){message.textContent=error.message}
+});
+$('refreshUsersBtn').addEventListener('click',renderAdminUsers);
+
+async function restoreExistingSession(){
+  try{
+    const response=await fetch('/api/auth/me',{credentials:'same-origin'});
+    if(!response.ok)return;
+    const body=await response.json();
+    const csrfResponse=await fetch('/api/auth/csrf',{credentials:'same-origin'});
+    if(!csrfResponse.ok)throw new Error('Não foi possível validar a sessão.');
+    const csrfBody=await csrfResponse.json();
+    await enterApplication(body.user,csrfBody.csrfToken);
+  }catch(error){
+    console.error('Falha ao restaurar sessão:',error);
+  }
+}
+
 function del(type,id){if(confirm('Excluir este registro?')){db[type]=db[type].filter(x=>x.id!==id);save()}}
 function toggleBill(id){let b=db.bills.find(x=>x.id===id);if(b){b.paid=!b.paid;save()}}
 function addGoal(id){let g=db.goals.find(x=>x.id===id);let n=prompt('Quanto deseja adicionar à meta?');if(n!==null&&Number(n)>0){g.saved+=Number(n.replace(',','.'));save()}}
@@ -96,7 +327,7 @@ $('recordForm').onsubmit=e=>{e.preventDefault();let type=e.target.dataset.type, 
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-minha-organizacao-'+iso(today)+'.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['events','transactions','cards','bills','goals'].every(k=>Array.isArray(d[k])))throw 0;if(confirm('Importar e substituir os dados atuais?')){db=d;save();alert('Backup restaurado.')}}catch(_){alert('Arquivo inválido.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Tem certeza? Todos os registros serão apagados.')){db={events:[],transactions:[],cards:[],bills:[],goals:[]};save()}}
-render();
+restoreExistingSession();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
