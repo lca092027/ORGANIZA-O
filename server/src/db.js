@@ -6,7 +6,7 @@ const config = loadConfig();
 
 export const pool = new Pool({
   connectionString: config.databaseUrl,
-  ssl: config.pgSslMode === "require" ? { rejectUnauthorized: true } : false,
+  ssl: config.pgSslMode === "disable" ? false : { rejectUnauthorized: true },
   max: 10,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000,
