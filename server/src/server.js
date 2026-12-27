@@ -1,7 +1,6 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 import helmet from "helmet";
-import cors from "cors";
 import cookieParser from "cookie-parser";
 import { pool } from "./db.js";
 import { loadConfig } from "./config.js";
@@ -13,23 +12,18 @@ const config = loadConfig();
 const app = express();
 const webRoot = fileURLToPath(new URL("../../", import.meta.url));
 
-if (config.trustProxy) app.set("trust proxy", 1);
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 // Inline scripts/styles in the legacy PWA require a CSP refactor before a strict policy can be enabled.
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({
-  origin: config.appOrigin,
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "X-CSRF-Token"],
-}));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 app.use((req, res, next) => {
   if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
     const origin = req.get("origin");
-    if (origin && origin !== config.appOrigin) {
+    const expectedOrigin = `${req.protocol}://${req.get("host")}`;
+    if (origin && origin !== expectedOrigin) {
       return res.status(403).json({ error: "Origem não autorizada." });
     }
   }
