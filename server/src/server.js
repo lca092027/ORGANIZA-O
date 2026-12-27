@@ -15,7 +15,8 @@ const webRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 if (config.trustProxy) app.set("trust proxy", 1);
 app.disable("x-powered-by");
-app.use(helmet());
+// Inline scripts/styles in the legacy PWA require a CSP refactor before a strict policy can be enabled.
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({
   origin: config.appOrigin,
   credentials: true,
