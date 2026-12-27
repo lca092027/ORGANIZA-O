@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#142c40"><meta name="description" content="Agenda e controle financeiro pessoal offline.">
+<meta name="theme-color" content="#142c40"><meta name="description" content="Agenda e controle financeiro pessoal com acesso individual.">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Minha Organização</title>
 <style>
@@ -73,7 +73,7 @@
 <section id="contas" class="panel"><div class="head"><h2>Contas a pagar e receber</h2><button class="btn" onclick="openForm('bill')">＋ Conta</button></div><div id="bills" class="list"></div></section>
 <section id="metas" class="panel"><div class="head"><h2>Metas de economia</h2><button class="btn" onclick="openForm('goal')">＋ Meta</button></div><div id="goals" class="list"></div></section>
 <section id="relatorios" class="panel"><div class="head"><h2>Relatório mensal</h2></div><div class="monthrow"><label class="small muted">Mês:</label><input type="month" id="reportMonth"></div><div id="report" style="margin-top:12px"></div></section>
-<section id="backup" class="panel"><div class="head"><h2>Seus dados e segurança</h2></div><div class="item"><div><strong>Exportar backup</strong><div class="meta">Baixe uma cópia dos seus registros em arquivo JSON.</div></div><button class="btn" onclick="exportData()">Exportar</button></div><div class="item" style="margin-top:9px"><div><strong>Restaurar backup</strong><div class="meta">Importe um arquivo exportado anteriormente.</div></div><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importar</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div><div class="item" style="margin-top:9px"><div><strong>Apagar todos os dados</strong><div class="meta">Esta ação não pode ser desfeita. Exporte um backup antes.</div></div><button class="btn danger" onclick="clearData()">Apagar</button></div><p class="small muted">Os registros ficam neste navegador e neste aparelho. Limpar os dados do navegador, desinstalá-lo ou trocar de aparelho pode apagar suas informações. Faça backups regularmente. Não armazene senhas, dados bancários ou números completos de cartão.</p></section>
+<section id="backup" class="panel"><div class="head"><h2>Seus dados e segurança</h2></div><div class="item"><div><strong>Exportar backup</strong><div class="meta">Baixe uma cópia dos seus registros em arquivo JSON.</div></div><button class="btn" onclick="exportData()">Exportar</button></div><div class="item" style="margin-top:9px"><div><strong>Restaurar backup</strong><div class="meta">Importe um arquivo exportado anteriormente.</div></div><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importar</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div><div class="item" style="margin-top:9px"><div><strong>Apagar todos os dados</strong><div class="meta">Esta ação não pode ser desfeita. Exporte um backup antes.</div></div><button class="btn danger" onclick="clearData()">Apagar</button></div><p class="small muted">Os registros são sincronizados com sua conta e separados por usuário. Faça backups regularmente. Não armazene senhas, dados bancários ou números completos de cartão.</p></section>
 <section id="admin" class="panel">
     <div class="head"><h2>Administração de usuários</h2></div>
     <form id="createUserForm" class="admin-form">
@@ -208,6 +208,10 @@ $('loginForm').addEventListener('submit',async event=>{
     if(!response.ok)throw new Error(body.error||'CPF ou senha inválidos.');
     await enterApplication(body.user,body.csrfToken);
   } catch(error) {
+    authState.authenticated=false;
+    authState.user=null;
+    authState.csrfToken=null;
+    db=emptyDb();
     errorNode.textContent=error.message||'Não foi possível entrar. Verifique sua conexão.';
     errorNode.style.display='block';
   } finally {
