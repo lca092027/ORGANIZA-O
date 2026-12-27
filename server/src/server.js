@@ -1,4 +1,5 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -10,6 +11,7 @@ import dataRoutes from "./routes/data.routes.js";
 
 const config = loadConfig();
 const app = express();
+const webRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 if (config.trustProxy) app.set("trust proxy", 1);
 app.disable("x-powered-by");
@@ -46,6 +48,9 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/data", dataRoutes);
+
+// Serve the existing PWA and API from one origin so HttpOnly session cookies work reliably.
+app.use(express.static(webRoot, { index: "index.html", fallthrough: true }));
 
 app.use((error, _req, res, _next) => {
   console.error("Erro na API:", error.message);
