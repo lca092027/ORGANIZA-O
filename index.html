@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142c40"><meta name="description" content="Agenda e controle financeiro pessoal offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Minha Organização</title>
+<style>
+:root{--navy:#142c40;--blue:#246b8f;--bg:#f3f6f9;--card:#fff;--ink:#172b3a;--muted:#687987;--line:#e3eaf0;--green:#16845b;--red:#c34e52;--gold:#b57b19}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:linear-gradient(130deg,#142c40,#245879);color:#fff;padding:22px 18px 26px;border-radius:0 0 24px 24px}.toprow{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.2px}.sub{color:#c5d6e1;font-size:13px;margin-top:4px}.wrap{max-width:850px;margin:auto;padding:0 14px 90px}.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-14px}.tile{background:#fff;border-radius:15px;padding:14px;box-shadow:0 5px 18px #102a4010}.tile small{color:var(--muted)}.tile strong{display:block;font-size:21px;margin-top:6px}.tile .pos{color:var(--green)}.tile .neg{color:var(--red)}.tabs{display:flex;gap:7px;overflow:auto;padding:18px 0 12px;scrollbar-width:none}.tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 13px;border-radius:99px;white-space:nowrap}.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}.panel{display:none}.panel.active{display:block}.head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px}.head h2{font-size:19px;margin:0}.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 13px;font-weight:650}.btn.secondary{background:#e8f0f5;color:var(--navy)}.btn.danger{background:#fae9e9;color:#a3363b}.list{display:grid;gap:9px}.item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;display:flex;gap:12px;align-items:center;justify-content:space-between}.item strong{display:block}.meta{font-size:12px;color:var(--muted);margin-top:3px}.amount{font-weight:750;white-space:nowrap}.income{color:var(--green)}.expense{color:var(--red)}.empty{background:#fff;border:1px dashed #cbd7df;border-radius:13px;padding:22px;text-align:center;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid #d8e1e8;border-radius:9px;padding:11px;background:#fff;color:var(--ink);min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.modal{position:fixed;inset:0;background:#0c1c2bb8;display:none;align-items:end;justify-content:center;padding:12px;z-index:10}.modal.show{display:flex}.dialog{background:#fff;border-radius:18px 18px 14px 14px;padding:18px;width:min(100%,560px);max-height:90vh;overflow:auto}.dialog h3{margin:0 0 14px}.close{float:right;border:0;background:#eef2f5;border-radius:50%;width:32px;height:32px}.bar{height:9px;background:#e9eef2;border-radius:99px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--green)}.muted{color:var(--muted)}.small{font-size:12px}.reportgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reportbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px}.reportbox b{font-size:18px;display:block;margin-top:5px}.foot{color:#84929d;text-align:center;font-size:11px;margin:24px 0}.monthrow{display:flex;gap:8px;align-items:center}.monthrow input{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+@media(min-width:650px){.modal{align-items:center}.summary{grid-template-columns:repeat(4,1fr)}.top{padding:26px calc((100% - 820px)/2 + 18px)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="toprow"><div><div class="brand">◈ MINHA ORGANIZAÇÃO</div><div class="sub">Sua agenda e suas finanças em um só lugar</div></div><div style="font-size:25px">☷</div></div><h1 style="font-size:24px;margin:22px 0 3px">Olá! Vamos organizar?</h1><div class="sub" id="today"></div></header>
+<main class="wrap">
+<section class="summary">
+<div class="tile"><small>Saldo do mês</small><strong id="sumBalance">R$ 0,00</strong></div>
+<div class="tile"><small>Receitas</small><strong class="pos" id="sumIncome">R$ 0,00</strong></div>
+<div class="tile"><small>Despesas</small><strong class="neg" id="sumExpense">R$ 0,00</strong></div>
+<div class="tile"><small>Compromissos</small><strong id="sumEvents">0</strong></div>
+</section>
+<nav class="tabs" aria-label="Seções">
+<button class="active" data-tab="inicio">Visão geral</button><button data-tab="agenda">Agenda</button><button data-tab="movimentos">Finanças</button><button data-tab="cartoes">Cartões</button><button data-tab="contas">Contas</button><button data-tab="metas">Metas</button><button data-tab="relatorios">Relatórios</button><button data-tab="backup">Backup</button>
+</nav>
+<section id="inicio" class="panel active">
+<div class="head"><h2>Próximos compromissos</h2><button class="btn" onclick="openForm('event')">＋ Agenda</button></div><div id="homeEvents" class="list"></div>
+<div class="head" style="margin-top:22px"><h2>Últimos lançamentos</h2><button class="btn secondary" onclick="openForm('transaction')">＋ Lançamento</button></div><div id="homeTx" class="list"></div>
+<div class="head" style="margin-top:22px"><h2>Contas em aberto</h2><button class="btn secondary" onclick="openForm('bill')">＋ Conta</button></div><div id="homeBills" class="list"></div>
+</section>
+<section id="agenda" class="panel"><div class="head"><h2>Minha agenda</h2><button class="btn" onclick="openForm('event')">＋ Compromisso</button></div><div id="events" class="list"></div></section>
+<section id="movimentos" class="panel"><div class="head"><h2>Receitas e despesas</h2><button class="btn" onclick="openForm('transaction')">＋ Lançamento</button></div><div class="monthrow"><label class="small muted">Mês:</label><input type="month" id="txMonth"></div><div id="transactions" class="list" style="margin-top:12px"></div></section>
+<section id="cartoes" class="panel"><div class="head"><h2>Cartões de crédito</h2><button class="btn" onclick="openForm('card')">＋ Cartão</button></div><div id="cards" class="list"></div><p class="small muted">Registre seus cartões e acompanhe o limite e as compras/faturas manualmente. Não há conexão com bancos.</p></section>
+<section id="contas" class="panel"><div class="head"><h2>Contas a pagar e receber</h2><button class="btn" onclick="openForm('bill')">＋ Conta</button></div><div id="bills" class="list"></div></section>
+<section id="metas" class="panel"><div class="head"><h2>Metas de economia</h2><button class="btn" onclick="openForm('goal')">＋ Meta</button></div><div id="goals" class="list"></div></section>
+<section id="relatorios" class="panel"><div class="head"><h2>Relatório mensal</h2></div><div class="monthrow"><label class="small muted">Mês:</label><input type="month" id="reportMonth"></div><div id="report" style="margin-top:12px"></div></section>
+<section id="backup" class="panel"><div class="head"><h2>Seus dados e segurança</h2></div><div class="item"><div><strong>Exportar backup</strong><div class="meta">Baixe uma cópia dos seus registros em arquivo JSON.</div></div><button class="btn" onclick="exportData()">Exportar</button></div><div class="item" style="margin-top:9px"><div><strong>Restaurar backup</strong><div class="meta">Importe um arquivo exportado anteriormente.</div></div><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importar</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div><div class="item" style="margin-top:9px"><div><strong>Apagar todos os dados</strong><div class="meta">Esta ação não pode ser desfeita. Exporte um backup antes.</div></div><button class="btn danger" onclick="clearData()">Apagar</button></div><p class="small muted">Os registros ficam neste navegador e neste aparelho. Limpar os dados do navegador, desinstalá-lo ou trocar de aparelho pode apagar suas informações. Faça backups regularmente. Não armazene senhas, dados bancários ou números completos de cartão.</p></section>
+<div class="foot">Minha Organização • versão inicial • dados armazenados localmente</div>
+</main>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><button class="close" onclick="closeModal()">✕</button><h3 id="modalTitle">Novo registro</h3><form id="recordForm"><div id="formFields" class="formgrid"></div><div class="actions"><button class="btn" type="submit">Salvar registro</button><button class="btn secondary" type="button" onclick="closeModal()">Cancelar</button></div></form></div></div>
+<script>
+const KEY='minhaOrganizacao_v1';
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{events:[],transactions:[],cards:[],bills:[],goals:[]}}catch(e){return {events:[],transactions:[],cards:[],bills:[],goals:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dateFmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+const today=new Date(); const iso=d=>d.toISOString().slice(0,10); const month=iso(today).slice(0,7);
+$('today').textContent=today.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+$('txMonth').value=month;$('reportMonth').value=month;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()});
+$('txMonth').onchange=render;$('reportMonth').onchange=render;
+function el(tag,cls,html){let x=document.createElement(tag);if(cls)x.className=cls;if(html!==undefined)x.innerHTML=html;return x}
+function row(title,meta,amount='',cls='',right=''){let x=el('div','item');x.innerHTML=`<div style="min-width:0"><strong>${esc(title)}</strong><div class="meta">${esc(meta||'')}</div></div><div style="text-align:right"><div class="amount ${cls}">${amount}</div>${right}</div>`;return x}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fill(id,items,empty){let x=$(id);x.innerHTML='';if(!items.length){x.append(el('div','empty',empty));return}items.forEach(i=>x.append(i))}
+function render(){
+ const m=$('txMonth').value||month, tx=db.transactions.filter(t=>t.date?.startsWith(m)), inc=tx.filter(t=>t.type==='Receita').reduce((a,t)=>a+ +t.amount,0),out=tx.filter(t=>t.type==='Despesa').reduce((a,t)=>a+ +t.amount,0);
+ $('sumIncome').textContent=money(inc);$('sumExpense').textContent=money(out);$('sumBalance').textContent=money(inc-out);$('sumBalance').className=inc-out>=0?'pos':'neg';
+ $('sumEvents').textContent=db.events.filter(e=>e.date>=iso(today)).length;
+ const ev=[...db.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ fill('homeEvents',ev.filter(e=>e.date>=iso(today)).slice(0,4).map(e=>row(e.title,dateFmt(e.date)+' • '+(e.time||'Sem horário'),e.time||'','',`<span class="small muted">${esc(e.note||'')}</span>`)),'Nenhum compromisso futuro cadastrado.');
+ fill('events',ev.map(e=>row(e.title,dateFmt(e.date)+' • '+(e.time||'Sem horário')+(e.note?' • '+e.note:''),'','',`<button class="btn danger small" onclick="del('events','${e.id}')">Excluir</button>`)),'Sua agenda está vazia.');
+ const txsort=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date));
+ const txrow=t=>row(t.title,t.category+' • '+dateFmt(t.date),(t.type==='Receita'?'+ ':'− ')+money(t.amount),t.type==='Receita'?'income':'expense',`<button class="btn danger small" onclick="del('transactions','${t.id}')">Excluir</button>`);
+ fill('homeTx',txsort.slice(0,4).map(txrow),'Nenhum lançamento cadastrado.');
+ fill('transactions',txsort.filter(t=>t.date?.startsWith(m)).map(txrow),'Nenhum lançamento neste mês.');
+ const bills=[...db.bills].sort((a,b)=>a.date.localeCompare(b.date));
+ const billrow=b=>row(b.title,(b.kind||'Pagar')+' • '+dateFmt(b.date),money(b.amount),b.kind==='Receber'?'income':'expense',`<button class="btn secondary small" onclick="toggleBill('${b.id}')">${b.paid?'Reabrir':'Marcar pago'}</button> <button class="btn danger small" onclick="del('bills','${b.id}')">Excluir</button>`);
+ fill('homeBills',bills.filter(b=>!b.paid).slice(0,4).map(billrow),'Nenhuma conta em aberto.');
+ fill('bills',bills.map(b=>billrow(b)),'Nenhuma conta cadastrada.');
+ fill('cards',db.cards.map(c=>row(c.name,'Vencimento dia '+c.due+' • Limite '+money(c.limit),money(c.used)+' usado','',`<button class="btn danger small" onclick="del('cards','${c.id}')">Excluir</button>`)),'Nenhum cartão cadastrado.');
+ fill('goals',db.goals.map(g=>{let p=Math.min(100,Math.max(0,g.saved/g.target*100));return row(g.name,'Guardado '+money(g.saved)+' de '+money(g.target),Math.round(p)+'%','',`<div class="bar" style="width:110px"><span style="width:${p}%"></span></div><button class="btn secondary small" onclick="addGoal('${g.id}')">＋ Guardar</button> <button class="btn danger small" onclick="del('goals','${g.id}')">Excluir</button>`)}),'Nenhuma meta cadastrada.');
+ const rm=$('reportMonth').value||month, rtx=db.transactions.filter(t=>t.date?.startsWith(rm)), ri=rtx.filter(t=>t.type==='Receita').reduce((a,t)=>a+ +t.amount,0), re=rtx.filter(t=>t.type==='Despesa').reduce((a,t)=>a+ +t.amount,0);
+ let cats={};rtx.filter(t=>t.type==='Despesa').forEach(t=>cats[t.category]=(cats[t.category]||0)+ +t.amount);
+ $('report').innerHTML=`<div class="reportgrid"><div class="reportbox"><span class="muted small">Receitas</span><b class="income">${money(ri)}</b></div><div class="reportbox"><span class="muted small">Despesas</span><b class="expense">${money(re)}</b></div><div class="reportbox"><span class="muted small">Resultado</span><b>${money(ri-re)}</b></div><div class="reportbox"><span class="muted small">Lançamentos</span><b>${rtx.length}</b></div></div><h3 style="font-size:16px;margin:18px 0 9px">Despesas por categoria</h3>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="item" style="margin-bottom:7px"><strong>${esc(k)}</strong><b>${money(v)}</b></div>`).join('')||'<div class="empty">Sem despesas registradas neste mês.</div>'}`;
+}
+function del(type,id){if(confirm('Excluir este registro?')){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function toggleBill(id){let b=db.bills.find(x=>x.id===id);if(b){b.paid=!b.paid;save()}}
+function addGoal(id){let g=db.goals.find(x=>x.id===id);let n=prompt('Quanto deseja adicionar à meta?');if(n!==null&&Number(n)>0){g.saved+=Number(n.replace(',','.'));save()}}
+function openForm(type){
+ const defs={
+ event:['Novo compromisso',[['title','Título','text',true],['date','Data','date',true],['time','Horário','time',false],['note','Observação','text',false]]],
+ transaction:['Novo lançamento',[['type','Tipo','select:Receita,Despesa',true],['title','Descrição','text',true],['amount','Valor (R$)','number',true],['date','Data','date',true],['category','Categoria','select:Salário,Alimentação,Transporte,Moradia,Saúde,Lazer,Contas,Compras,Outros',true]]],
+ card:['Novo cartão',[['name','Nome do cartão','text',true],['limit','Limite (R$)','number',true],['used','Fatura atual (R$)','number',true],['due','Dia de vencimento','number',true]]],
+ bill:['Nova conta',[['kind','Tipo','select:Pagar,Receber',true],['title','Descrição','text',true],['amount','Valor (R$)','number',true],['date','Vencimento','date',true]]],
+ goal:['Nova meta',[['name','Nome da meta','text',true],['target','Valor desejado (R$)','number',true],['saved','Já guardado (R$)','number',true]]]
+ };
+ let [title,fields]=defs[type];$('modalTitle').textContent=title;$('recordForm').dataset.type=type;
+ $('formFields').innerHTML=fields.map(([name,label,kind,req])=>{let input=kind.startsWith('select:')?`<select name="${name}" ${req?'required':''}>${kind.slice(7).split(',').map(v=>`<option>${v}</option>`).join('')}</select>`:`<input name="${name}" type="${kind}" ${req?'required':''} ${kind==='number'?'min="0" step="0.01"':''} ${kind==='date'?'value="'+iso(today)+'"':''}>`;return `<div class="field ${name==='note'?'full':''}"><label>${label}</label>${input}</div>`}).join('');
+ $('modal').classList.add('show');
+}
+function closeModal(){$('modal').classList.remove('show')}
+$('recordForm').onsubmit=e=>{e.preventDefault();let type=e.target.dataset.type, data=Object.fromEntries(new FormData(e.target).entries());data.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());if(['amount','limit','used','target','saved'].some(k=>data[k]!==undefined))['amount','limit','used','target','saved'].forEach(k=>{if(data[k]!==undefined)data[k]=Number(data[k].replace(',','.'))});if(type==='event')db.events.push(data);if(type==='transaction')db.transactions.push(data);if(type==='card')db.cards.push(data);if(type==='bill'){data.paid=false;db.bills.push(data)}if(type==='goal')db.goals.push(data);closeModal();e.target.reset();save()};
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-minha-organizacao-'+iso(today)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['events','transactions','cards','bills','goals'].every(k=>Array.isArray(d[k])))throw 0;if(confirm('Importar e substituir os dados atuais?')){db=d;save();alert('Backup restaurado.')}}catch(_){alert('Arquivo inválido.')}e.target.value=''};r.readAsText(f)}
+function clearData(){if(confirm('Tem certeza? Todos os registros serão apagados.')){db={events:[],transactions:[],cards:[],bills:[],goals:[]};save()}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
