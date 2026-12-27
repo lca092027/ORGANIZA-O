@@ -11,7 +11,6 @@ export function loadConfig(env = process.env) {
   const sessionTtlHours = Number(env.SESSION_TTL_HOURS || 168);
 
   if (!env.DATABASE_URL) throw new Error("DATABASE_URL não configurada.");
-  if (!env.APP_ORIGIN) throw new Error("APP_ORIGIN não configurada.");
   if (!env.CSRF_SECRET || Buffer.byteLength(env.CSRF_SECRET) < 32) {
     throw new Error("CSRF_SECRET precisa ter pelo menos 32 bytes.");
   }
@@ -23,13 +22,6 @@ export function loadConfig(env = process.env) {
     throw new Error("SESSION_TTL_HOURS deve estar entre 1 e 720.");
   }
 
-  let appOrigin;
-  try {
-    appOrigin = new URL(env.APP_ORIGIN).origin;
-  } catch {
-    throw new Error("APP_ORIGIN inválida.");
-  }
-
   if (nodeEnv === "production" && !cookieSecure) {
     throw new Error("COOKIE_SECURE=true é obrigatório em produção.");
   }
@@ -39,7 +31,6 @@ export function loadConfig(env = process.env) {
     port: Number(env.PORT || 3000),
     databaseUrl: env.DATABASE_URL,
     pgSslMode: env.PGSSLMODE || "disable",
-    appOrigin,
     cookieName: env.COOKIE_NAME || "mo_session",
     cookieSecure,
     cookieSameSite,
