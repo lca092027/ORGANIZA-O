@@ -55,6 +55,6 @@ app.use((error, _req, res, _next) => {
   return res.status(500).json({ error: "Erro interno do servidor." });
 });
 
-app.listen(config.port, () => {
+app.listen(config.port, "0.0.0.0", () => {
   console.log(`Minha Organização API disponível na porta ${config.port}`);
 });
