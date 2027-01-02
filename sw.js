@@ -1,5 +1,5 @@
-const CACHE = 'minha-organizacao-v4-push-alerts';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'minha-organizacao-v5-green-identity';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './brand-mark.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
