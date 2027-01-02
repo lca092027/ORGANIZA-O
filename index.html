@@ -60,7 +60,7 @@
 <div class="tile"><small>Compromissos</small><strong id="sumEvents">0</strong></div>
 </section>
 <nav class="tabs" aria-label="Seções">
-<button class="active" data-tab="inicio">Visão geral</button><button data-tab="agenda">Agenda</button><button data-tab="movimentos">Finanças</button><button data-tab="cartoes">Cartões</button><button data-tab="contas">Contas</button><button data-tab="metas">Metas</button><button data-tab="relatorios">Relatórios</button><button data-tab="backup">Backup</button><button data-tab="admin" id="adminTab" hidden>Administração</button>
+<button class="active" data-tab="inicio">Visão geral</button><button data-tab="agenda">Agenda</button><button data-tab="movimentos">Finanças</button><button data-tab="cartoes">Cartões</button><button data-tab="contas">Contas</button><button data-tab="metas">Metas</button><button data-tab="relatorios">Relatórios</button><button data-tab="notificacoes">Notificações</button><button data-tab="backup">Backup</button><button data-tab="admin" id="adminTab" hidden>Administração</button>
 </nav>
 <section id="inicio" class="panel active">
 <div class="head"><h2>Próximos compromissos</h2><button class="btn" onclick="openForm('event')">＋ Agenda</button></div><div id="homeEvents" class="list"></div>
@@ -73,6 +73,20 @@
 <section id="contas" class="panel"><div class="head"><h2>Contas a pagar e receber</h2><button class="btn" onclick="openForm('bill')">＋ Conta</button></div><div id="bills" class="list"></div></section>
 <section id="metas" class="panel"><div class="head"><h2>Metas de economia</h2><button class="btn" onclick="openForm('goal')">＋ Meta</button></div><div id="goals" class="list"></div></section>
 <section id="relatorios" class="panel"><div class="head"><h2>Relatório mensal</h2></div><div class="monthrow"><label class="small muted">Mês:</label><input type="month" id="reportMonth"></div><div id="report" style="margin-top:12px"></div></section>
+<section id="notificacoes" class="panel">
+  <div class="head"><h2>Notificações e lembretes</h2></div>
+  <div class="item">
+    <div style="min-width:0"><strong id="notificationStatus">Verificando notificações…</strong><div class="meta" id="notificationHelp">Ative os avisos neste dispositivo.</div></div>
+    <span id="notificationIndicator" class="small muted">—</span>
+  </div>
+  <div class="actions" style="margin-top:12px">
+    <button class="btn" type="button" id="enableNotificationsBtn">Ativar neste dispositivo</button>
+    <button class="btn secondary" type="button" id="testNotificationsBtn" hidden>Enviar teste</button>
+    <button class="btn danger" type="button" id="disableNotificationsBtn" hidden>Desativar aqui</button>
+  </div>
+  <p class="small muted" style="margin-top:12px">Com os avisos ativos, você recebe alertas de contas a vencer em 3 dias, amanhã, no dia do vencimento e de contas atrasadas. Compromissos com horário recebem um aviso cerca de 30 minutos antes. O Android também precisa permitir notificações para este aplicativo.</p>
+  <div id="notificationMessage" class="small muted" role="status" style="margin-top:8px"></div>
+</section>
 <section id="backup" class="panel"><div class="head"><h2>Seus dados e segurança</h2></div><div class="item"><div><strong>Exportar backup</strong><div class="meta">Baixe uma cópia dos seus registros em arquivo JSON.</div></div><button class="btn" onclick="exportData()">Exportar</button></div><div class="item" style="margin-top:9px"><div><strong>Restaurar backup</strong><div class="meta">Importe um arquivo exportado anteriormente.</div></div><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importar</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div><div class="item" style="margin-top:9px"><div><strong>Apagar todos os dados</strong><div class="meta">Esta ação não pode ser desfeita. Exporte um backup antes.</div></div><button class="btn danger" onclick="clearData()">Apagar</button></div><p class="small muted">Os registros são sincronizados com sua conta e separados por usuário. Faça backups regularmente. Não armazene senhas, dados bancários ou números completos de cartão.</p></section>
 <section id="admin" class="panel">
     <div class="head"><h2>Administração de usuários</h2></div>
@@ -97,6 +111,7 @@ const KEY='minhaOrganizacao_v1';
 const emptyDb=()=>({events:[],transactions:[],cards:[],bills:[],goals:[]});
 let db=emptyDb();
 const authState={authenticated:false,user:null,csrfToken:null,revision:0,saveQueue:Promise.resolve()};
+const notificationState={configured:false,subscription:null,devices:0};
 function loadLegacy(){try{return JSON.parse(localStorage.getItem(KEY))||emptyDb()}catch(e){return emptyDb()}}
 function hasData(data){return Object.values(data).some(v=>Array.isArray(v)&&v.length>0)}
 function setSyncStatus(message){const node=$('syncStatus');if(node)node.textContent=message}
@@ -127,6 +142,146 @@ const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dateFmt=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
 const today=new Date(); const iso=d=>d.toISOString().slice(0,10); const month=iso(today).slice(0,7);
+
+function base64UrlToUint8Array(value){
+  const padding='='.repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64);
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+}
+function setNotificationMessage(message,isError=false){
+  const node=$('notificationMessage');
+  if(node){node.textContent=message;node.style.color=isError?'#a3363b':''}
+}
+async function refreshNotificationSettings(){
+  const statusNode=$('notificationStatus');
+  const helpNode=$('notificationHelp');
+  const indicator=$('notificationIndicator');
+  const enable=$('enableNotificationsBtn');
+  const test=$('testNotificationsBtn');
+  const disable=$('disableNotificationsBtn');
+  if(!statusNode)return;
+  try{
+    const supported='Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+    if(!supported){
+      statusNode.textContent='Notificações não disponíveis neste navegador';
+      helpNode.textContent='Abra o Minha Organização no Google Chrome do Android.';
+      enable.hidden=true;test.hidden=true;disable.hidden=true;indicator.textContent='Não suportado';
+      return;
+    }
+    const configResponse=await fetch('/api/notifications/config');
+    const config=await configResponse.json().catch(()=>({}));
+    notificationState.configured=Boolean(config.enabled&&config.publicKey);
+    if(!notificationState.configured){
+      statusNode.textContent='Serviço de notificações ainda não configurado';
+      helpNode.textContent='A ativação ficará disponível após a configuração do servidor.';
+      enable.hidden=true;test.hidden=true;disable.hidden=true;indicator.textContent='Pendente';
+      return;
+    }
+    const registration=await navigator.serviceWorker.ready;
+    notificationState.subscription=await registration.pushManager.getSubscription();
+    const statusResponse=await fetch('/api/notifications/status',{credentials:'same-origin'});
+    const status=await statusResponse.json().catch(()=>({}));
+    notificationState.devices=Number(status.devices||0);
+    const localEnabled=Boolean(notificationState.subscription);
+    statusNode.textContent=localEnabled?'Notificações ativadas neste dispositivo':'Notificações desativadas neste dispositivo';
+    helpNode.textContent=notificationState.devices
+      ? notificationState.devices+' dispositivo(s) cadastrado(s) nesta conta.'
+      :'Nenhum dispositivo cadastrado nesta conta.';
+    indicator.textContent=Notification.permission==='denied'?'Permissão bloqueada':(localEnabled?'Ativas':'Desativadas');
+    enable.hidden=localEnabled;
+    test.hidden=!localEnabled;
+    disable.hidden=!localEnabled;
+    if(Notification.permission==='denied'){
+      helpNode.textContent='A permissão foi bloqueada no navegador. Libere notificações nas configurações do site no Android.';
+    }
+  }catch(error){
+    statusNode.textContent='Não foi possível consultar as notificações';
+    helpNode.textContent='Confira sua conexão e tente novamente.';
+    enable.hidden=true;test.hidden=true;disable.hidden=true;indicator.textContent='Erro';
+    console.error(error);
+  }
+}
+async function enableNotifications(){
+  const button=$('enableNotificationsBtn');
+  button.disabled=true;
+  try{
+    if(!authState.authenticated)throw new Error('Entre na sua conta primeiro.');
+    if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)){
+      throw new Error('Este navegador não oferece suporte a notificações push. Use o Google Chrome no Android.');
+    }
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error('A permissão não foi concedida. Ative as notificações nas configurações do Android.');
+    const configResponse=await fetch('/api/notifications/config');
+    const config=await configResponse.json().catch(()=>({}));
+    if(!configResponse.ok||!config.enabled||!config.publicKey)throw new Error('O servidor de notificações ainda não está configurado.');
+    const registration=await navigator.serviceWorker.ready;
+    let subscription=await registration.pushManager.getSubscription();
+    if(!subscription){
+      subscription=await registration.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:base64UrlToUint8Array(config.publicKey)
+      });
+    }
+    const response=await fetch('/api/notifications/subscribe',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},
+      body:JSON.stringify({
+        subscription:subscription.toJSON(),
+        timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo'
+      })
+    });
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'Não foi possível ativar as notificações.');
+    notificationState.subscription=subscription;
+    setNotificationMessage('Notificações ativadas neste dispositivo.');
+    await refreshNotificationSettings();
+  }catch(error){
+    setNotificationMessage(error.message||'Falha ao ativar notificações.',true);
+  }finally{button.disabled=false}
+}
+async function disableNotifications(){
+  const button=$('disableNotificationsBtn');
+  button.disabled=true;
+  try{
+    const registration=await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription){
+      const response=await fetch('/api/notifications/unsubscribe',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},
+        body:JSON.stringify({endpoint:subscription.endpoint})
+      });
+      if(!response.ok)throw new Error('Não foi possível remover o dispositivo do servidor.');
+      await subscription.unsubscribe();
+    }
+    notificationState.subscription=null;
+    setNotificationMessage('Notificações desativadas neste dispositivo.');
+    await refreshNotificationSettings();
+  }catch(error){setNotificationMessage(error.message||'Falha ao desativar notificações.',true)}
+  finally{button.disabled=false}
+}
+async function testNotifications(){
+  const button=$('testNotificationsBtn');
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/notifications/test',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},
+      body:'{}'
+    });
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(body.error||'Não foi possível enviar o teste.');
+    setNotificationMessage('Notificação de teste enviada. Confira a tela do celular.');
+  }catch(error){setNotificationMessage(error.message||'Falha ao enviar teste.',true)}
+  finally{button.disabled=false}
+}
+$('enableNotificationsBtn').addEventListener('click',enableNotifications);
+$('disableNotificationsBtn').addEventListener('click',disableNotifications);
+$('testNotificationsBtn').addEventListener('click',testNotifications);
 $('today').textContent=today.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
 $('txMonth').value=month;$('reportMonth').value=month;
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');render()});
@@ -187,6 +342,7 @@ async function enterApplication(user, csrfToken) {
   $('adminTab').hidden=user.role!=='admin';
   render();
   if(user.role==='admin')await renderAdminUsers();
+  await refreshNotificationSettings();
 }
 
 $('loginForm').addEventListener('submit',async event=>{
