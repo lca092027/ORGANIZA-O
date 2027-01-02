@@ -7,6 +7,7 @@ import { loadConfig } from "./config.js";
 import authRoutes from "./routes/auth.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import dataRoutes from "./routes/data.routes.js";
+import notificationRoutes from "./routes/notifications.routes.js";
 
 const config = loadConfig();
 const app = express();
@@ -43,6 +44,7 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/data", dataRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Serve the existing PWA and API from one origin so HttpOnly session cookies work reliably.
 app.use(express.static(webRoot, { index: "index.html", fallthrough: true }));
