@@ -276,8 +276,8 @@ router.post("/dispatch", async (req, res, next) => {
           key = "bill-due";
           body = "Uma conta vence hoje. Consulte a aba Contas.";
         } else if (difference === -1) {
-          key = "bill-overdue";
-          body = "Uma conta venceu e continua marcada como não paga. Confira a aba Contas.";
+          key = "bill-overdue-" + localNow.date;
+          body = "Uma conta continua vencida e marcada como não paga. Confira a aba Contas.";
         }
         if (!key) continue;
 
