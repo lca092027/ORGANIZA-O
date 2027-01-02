@@ -320,7 +320,7 @@ function render(){
  const billrow=b=>row(b.title,(b.kind||'Pagar')+' • '+dateFmt(b.date),money(b.amount),b.kind==='Receber'?'income':'expense',`<button class="btn secondary small" onclick="editBill('${b.id}')">Editar</button> <button class="btn secondary small" onclick="toggleBill('${b.id}')">${b.paid?'Reabrir':'Marcar pago'}</button> <button class="btn danger small" onclick="del('bills','${b.id}')">Excluir</button>`);
  fill('homeBills',bills.filter(b=>!b.paid).slice(0,4).map(billrow),'Nenhuma conta em aberto.');
  fill('bills',bills.map(b=>billrow(b)),'Nenhuma conta cadastrada.');
- fill('cards',db.cards.map(c=>row(c.name,'Vencimento dia '+c.due+' • Limite '+money(c.limit),money(c.used)+' usado','',`<button class="btn danger small" onclick="del('cards','${c.id}')">Excluir</button>`)),'Nenhum cartão cadastrado.');
+ fill('cards',db.cards.map(c=>row(c.name,'Vencimento dia '+c.due+' • Limite '+money(c.limit),money(c.used)+' usado','',`<button class="btn secondary small" onclick="editCard('${c.id}')">Editar</button> <button class="btn danger small" onclick="del('cards','${c.id}')">Excluir</button>`)),'Nenhum cartão cadastrado.');
  fill('goals',db.goals.map(g=>{let p=Math.min(100,Math.max(0,g.saved/g.target*100));return row(g.name,'Guardado '+money(g.saved)+' de '+money(g.target),Math.round(p)+'%','',`<div class="bar" style="width:110px"><span style="width:${p}%"></span></div><button class="btn secondary small" onclick="addGoal('${g.id}')">＋ Guardar</button> <button class="btn danger small" onclick="del('goals','${g.id}')">Excluir</button>`)}),'Nenhuma meta cadastrada.');
  const rm=$('reportMonth').value||month, rtx=db.transactions.filter(t=>t.date?.startsWith(rm)), ri=rtx.filter(t=>t.type==='Receita').reduce((a,t)=>a+ +t.amount,0), re=rtx.filter(t=>t.type==='Despesa').reduce((a,t)=>a+ +t.amount,0);
  let cats={};rtx.filter(t=>t.type==='Despesa').forEach(t=>cats[t.category]=(cats[t.category]||0)+ +t.amount);
@@ -494,20 +494,22 @@ function openForm(type,recordId=null){
  goal:['Nova meta',[['name','Nome da meta','text',true],['target','Valor desejado (R$)','number',true],['saved','Já guardado (R$)','number',true]]]
  };
  const [newTitle,fields]=defs[type];
- const existing=type==='bill'&&recordId?db.bills.find(b=>b.id===recordId):null;
- if(type==='bill'&&recordId&&!existing){alert('Esta conta não foi encontrada. Atualize a tela e tente novamente.');return}
+ const collection=type==='bill'?'bills':(type==='card'?'cards':null);
+ const existing=collection&&recordId?db[collection].find(item=>item.id===recordId):null;
+ if(collection&&recordId&&!existing){alert('Este registro não foi encontrado. Atualize a tela e tente novamente.');return}
  const form=$('recordForm');
  form.reset();
  form.dataset.type=type;
  form.dataset.recordId=existing?existing.id:'';
- $('modalTitle').textContent=existing?'Editar conta':newTitle;
+ $('modalTitle').textContent=existing?(type==='bill'?'Editar conta':'Editar cartão'):newTitle;
  $('formFields').innerHTML=fields.map(([name,label,kind,req])=>{let input=kind.startsWith('select:')?`<select name="${name}" ${req?'required':''}>${kind.slice(7).split(',').map(v=>`<option>${v}</option>`).join('')}</select>`:`<input name="${name}" type="${kind}" ${req?'required':''} ${kind==='number'?'min="0" step="0.01"':''} ${kind==='date'?'value="'+iso(today)+'"':''}>`;return `<div class="field ${name==='note'?'full':''}"><label>${label}</label>${input}</div>`}).join('');
  if(existing){fields.forEach(([name])=>{const field=form.elements.namedItem(name);if(field)field.value=existing[name]??''})}
  $('modal').classList.add('show');
 }
 function editBill(id){openForm('bill',id)}
+function editCard(id){openForm('card',id)}
 function closeModal(){$('modal').classList.remove('show')}
-$('recordForm').onsubmit=e=>{e.preventDefault();let type=e.target.dataset.type,recordId=e.target.dataset.recordId,data=Object.fromEntries(new FormData(e.target).entries());if(['amount','limit','used','target','saved'].some(k=>data[k]!==undefined))['amount','limit','used','target','saved'].forEach(k=>{if(data[k]!==undefined)data[k]=Number(data[k].replace(',','.'))});if(type==='bill'&&recordId){const index=db.bills.findIndex(b=>b.id===recordId);if(index<0){alert('Esta conta não foi encontrada. Atualize a tela e tente novamente.');return}db.bills[index]={...db.bills[index],...data,id:recordId}}else{data.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());if(type==='event')db.events.push(data);if(type==='transaction')db.transactions.push(data);if(type==='card')db.cards.push(data);if(type==='bill'){data.paid=false;db.bills.push(data)}if(type==='goal')db.goals.push(data)}closeModal();e.target.reset();save()};
+$('recordForm').onsubmit=e=>{e.preventDefault();let type=e.target.dataset.type,recordId=e.target.dataset.recordId,data=Object.fromEntries(new FormData(e.target).entries());if(['amount','limit','used','target','saved'].some(k=>data[k]!==undefined))['amount','limit','used','target','saved'].forEach(k=>{if(data[k]!==undefined)data[k]=Number(data[k].replace(',','.'))});if(recordId&&(type==='bill'||type==='card')){const collection=type==='bill'?'bills':'cards';const index=db[collection].findIndex(item=>item.id===recordId);if(index<0){alert('Este registro não foi encontrado. Atualize a tela e tente novamente.');return}db[collection][index]={...db[collection][index],...data,id:recordId}}else{data.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());if(type==='event')db.events.push(data);if(type==='transaction')db.transactions.push(data);if(type==='card')db.cards.push(data);if(type==='bill'){data.paid=false;db.bills.push(data)}if(type==='goal')db.goals.push(data)}closeModal();e.target.reset();save()};
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-minha-organizacao-'+iso(today)+'.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!['events','transactions','cards','bills','goals'].every(k=>Array.isArray(d[k])))throw 0;if(confirm('Importar e substituir os dados atuais?')){db=d;save();alert('Backup restaurado.')}}catch(_){alert('Arquivo inválido.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Tem certeza? Todos os registros serão apagados.')){db={events:[],transactions:[],cards:[],bills:[],goals:[]};save()}}
