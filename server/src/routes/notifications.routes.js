@@ -7,7 +7,10 @@ import { requireAuth, requireCsrf } from "../middleware/auth.js";
 const router = Router();
 const publicKey = process.env.VAPID_PUBLIC_KEY || "";
 const privateKey = process.env.VAPID_PRIVATE_KEY || "";
-const subject = process.env.VAPID_SUBJECT || "mailto:admin@example.com";
+const configuredSubject = (process.env.VAPID_SUBJECT || "mailto:admin@example.com").trim();
+const subject = configuredSubject.startsWith("mailto:") || configuredSubject.startsWith("https://")
+  ? configuredSubject
+  : `mailto:${configuredSubject}`;
 const cronSecret = process.env.NOTIFICATIONS_CRON_SECRET || "";
 const vapidReady = Boolean(publicKey && privateKey);
 
