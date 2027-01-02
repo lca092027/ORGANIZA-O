@@ -1,4 +1,4 @@
-const CACHE = 'minha-organizacao-v3-edit-bills';
+const CACHE = 'minha-organizacao-v4-push-alerts';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -34,5 +34,42 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+  );
+});
+
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : '' };
+  }
+  const title = payload.title || 'Minha Organização';
+  const options = {
+    body: payload.body || 'Você tem um novo lembrete.',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    tag: payload.tag || 'minha-organizacao-lembrete',
+    data: { url: payload.url || '/' },
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const requested = new URL(event.notification.data?.url || '/', self.location.origin);
+  const target = requested.origin === self.location.origin ? requested.href : self.location.origin + '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          if ('navigate' in client) client.navigate(target);
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });
