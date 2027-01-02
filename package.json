@@ -10,7 +10,8 @@
     "start": "node server/src/server.js",
     "prestart": "npm run migrate && npm run admin:create",
     "migrate": "node server/src/scripts/migrate.js",
-    "admin:create": "node server/src/scripts/create-admin.js"
+    "admin:create": "node server/src/scripts/create-admin.js",
+    "notifications:keys": "node server/src/scripts/generate-notification-secrets.js"
   },
   "dependencies": {
     "argon2": "^0.41.1",
