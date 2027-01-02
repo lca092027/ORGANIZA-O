@@ -14,16 +14,20 @@ const client = new pg.Client({
   ssl: sslMode === "disable" ? false : { rejectUnauthorized: true },
 });
 
+const migrations = [
+  new URL("../../migrations/001_initial_schema.sql", import.meta.url),
+  new URL("../../migrations/002_notifications.sql", import.meta.url),
+];
+
 try {
-  const migration = await readFile(
-    new URL("../../migrations/001_initial_schema.sql", import.meta.url),
-    "utf8",
-  );
   await client.connect();
-  await client.query(migration);
-  console.log("Migração inicial aplicada.");
+  for (const migrationUrl of migrations) {
+    const sql = await readFile(migrationUrl, "utf8");
+    await client.query(sql);
+  }
+  console.log("Migrações aplicadas.");
 } catch (error) {
-  console.error("Falha ao aplicar migração:", error.message);
+  console.error("Falha ao aplicar migrações:", error.message);
   process.exitCode = 1;
 } finally {
   await client.end().catch(() => {});
