@@ -232,10 +232,10 @@ router.post("/test", requireAuth, requireCsrf, async (req, res, next) => {
 });
 
 router.post("/dispatch", async (req, res, next) => {
-  const provided = req.get("authorization") || "";
-  const expected = "Bearer " + cronSecret;
-  const authorized = cronSecret && provided.length === expected.length &&
-    timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+  const providedBytes = Buffer.from(req.get("authorization") || "");
+  const expectedBytes = Buffer.from("Bearer " + cronSecret);
+  const authorized = Boolean(cronSecret) && providedBytes.length === expectedBytes.length &&
+    timingSafeEqual(providedBytes, expectedBytes);
   if (!authorized) return res.status(401).json({ error: "Não autorizado." });
   if (!vapidReady) return res.status(503).json({ error: "Notificações push não configuradas." });
 
