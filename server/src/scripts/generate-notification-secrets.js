@@ -14,5 +14,5 @@ console.log("Não envie a chave privada ou o segredo do agendador por mensagem."
 console.log("");
 console.log("VAPID_PUBLIC_KEY=" + publicKey);
 console.log("VAPID_PRIVATE_KEY=" + privateJwk.d);
-console.log("VAPID_SUBJECT=https://gcppzehn14r6vxj3rfqol7yw.ewr.prisma.build");
+console.log("VAPID_SUBJECT=mailto:SEU_EMAIL_REAL");
 console.log("NOTIFICATIONS_CRON_SECRET=" + randomBytes(32).toString("base64url"));
