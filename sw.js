@@ -1,4 +1,4 @@
-const CACHE = 'minha-organizacao-v2-auth';
+const CACHE = 'minha-organizacao-v3-edit-bills';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
