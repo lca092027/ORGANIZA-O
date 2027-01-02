@@ -1,4 +1,4 @@
-const CACHE = 'minha-organizacao-v5-green-identity';
+const CACHE = 'minha-organizacao-v6-edit-cards';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './brand-mark.svg'];
 
 self.addEventListener('install', (event) => {
