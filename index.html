@@ -180,6 +180,21 @@ async function refreshNotificationSettings(){
     }
     const registration=await navigator.serviceWorker.ready;
     notificationState.subscription=await registration.pushManager.getSubscription();
+    if(notificationState.subscription){
+      const syncResponse=await fetch('/api/notifications/subscribe',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':authState.csrfToken},
+        body:JSON.stringify({
+          subscription:notificationState.subscription.toJSON(),
+          timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo'
+        })
+      });
+      if(!syncResponse.ok){
+        const syncBody=await syncResponse.json().catch(()=>({}));
+        throw new Error(syncBody.error||'Não foi possível associar este dispositivo à conta atual.');
+      }
+    }
     const statusResponse=await fetch('/api/notifications/status',{credentials:'same-origin'});
     const status=await statusResponse.json().catch(()=>({}));
     notificationState.devices=Number(status.devices||0);
