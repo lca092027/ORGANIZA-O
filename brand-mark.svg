@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 132" role="img" aria-labelledby="title desc">
+<title id="title">Minha Organização</title>
+<desc id="desc">Logotipo verde e grafite para agenda e organização financeira.</desc>
+<defs>
+  <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cff28"/><stop offset="1" stop-color="#0b8c36"/></linearGradient>
+  <linearGradient id="graphite" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26343a"/><stop offset="1" stop-color="#111b20"/></linearGradient>
+</defs>
+<g transform="translate(8 7)">
+  <rect width="116" height="116" rx="27" fill="url(#graphite)" stroke="#36c85a" stroke-width="3"/>
+  <path d="M25 34h66a8 8 0 0 1 8 8v47a9 9 0 0 1-9 9H26a9 9 0 0 1-9-9V43a9 9 0 0 1 8-9Z" fill="#fff"/>
+  <path d="M17 43V32a9 9 0 0 1 9-9h64a9 9 0 0 1 9 9v11Z" fill="url(#green)"/>
+  <path d="M39 15v22M77 15v22" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <rect x="55" y="52" width="34" height="32" rx="7" fill="#146b32"/>
+  <path d="m62 67 8 8 14-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 58h19M25 72h19M25 86h12" stroke="#26343a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M25 94h9v-8h-9Zm14 0h9V78h-9Z" fill="url(#green)"/>
+  <circle cx="90" cy="98" r="17" fill="url(#green)" stroke="#fff" stroke-width="3"/>
+  <path d="M84 98h12m-6-6v12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</g>
+<path d="M148 17v98" stroke="#c4d0c7" stroke-width="2" opacity=".65"/>
+<text x="174" y="60" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="750" fill="#fff">Minha</text>
+<text x="174" y="108" font-family="Arial,Helvetica,sans-serif" font-size="44" font-weight="750" fill="#54d32d">Organização</text>
+</svg>
